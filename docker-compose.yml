@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartbill-db
+    environment:
+      POSTGRES_USER: smartbill
+      POSTGRES_PASSWORD: smartbill123
+      POSTGRES_DB: smartbilling
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartbill -d smartbilling"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartbill-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/storage:/app/storage
+      - ./backend/faiss_index:/app/faiss_index
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://smartbill:smartbill123@postgres:5432/smartbilling
+      DATABASE_URL_SYNC: postgresql://smartbill:smartbill123@postgres:5432/smartbilling
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: smartbill-ui
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

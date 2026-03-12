@@ -1,0 +1,30 @@
+# FastAPI
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Database
+sqlalchemy[asyncio]
+asyncpg
+psycopg2-binary
+alembic
+
+# OCR
+pytesseract
+Pillow
+opencv-python-headless
+PyMuPDF
+
+# AI / Vector
+faiss-cpu
+httpx
+numpy
+sentence-transformers
+
+# Utilities
+python-dotenv
+pydantic[email]
+pydantic-settings
+python-dateutil
+reportlab
+aiofiles
